@@ -7,19 +7,23 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define BUFSIZE 100
 #define SADDR struct sockaddr
 #define SIZE sizeof(struct sockaddr_in)
 
 int main(int argc, char *argv[]) {
   int fd;
   int nread;
-  char buf[BUFSIZE];
+  size_t bufsize;
+  char *buf;
   struct sockaddr_in servaddr;
-  if (argc < 3) {
-    printf("Too few arguments \n");
+
+  if (argc < 4) {
+    printf("Usage: %s <ip_address> <port> <bufsize>\n", argv[0]);
     exit(1);
   }
+
+  bufsize = (size_t)atoi(argv[3]);
+  buf = malloc(bufsize);
 
   if ((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
     perror("socket creating");
@@ -33,7 +37,6 @@ int main(int argc, char *argv[]) {
     perror("bad address");
     exit(1);
   }
-
   servaddr.sin_port = htons(atoi(argv[2]));
 
   if (connect(fd, (SADDR *)&servaddr, SIZE) < 0) {
@@ -42,13 +45,14 @@ int main(int argc, char *argv[]) {
   }
 
   write(1, "Input message to send\n", 22);
-  while ((nread = read(0, buf, BUFSIZE)) > 0) {
+  while ((nread = read(0, buf, bufsize)) > 0) {
     if (write(fd, buf, nread) < 0) {
       perror("write");
       exit(1);
     }
   }
 
+  free(buf);
   close(fd);
   exit(0);
 }

@@ -2,6 +2,18 @@
 
 void RevertString(char *str)
 {
-	// your code here
+	int length = 0;
+	while (str[length] != '\0')
+	{
+		length++;
+	}
+
+	int i;
+	for (i = 0; i < length / 2; i++)
+	{
+		char temp = str[i];
+		str[i] = str[length - 1 - i];
+		str[length - 1 - i] = temp;
+	}
 }
 
